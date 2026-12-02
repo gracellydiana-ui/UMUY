@@ -1,0 +1,33 @@
+name: Build ClassicExplorer
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+  workflow_dispatch:      # lets you run it manually from the Actions tab
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, x86]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build (Release ${{ matrix.platform }})
+        run: msbuild ClassicExplorer.sln /m /p:Configuration=Release /p:Platform=${{ matrix.platform }}
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClassicExplorer-${{ matrix.platform }}
+          path: |
+            **/Release/ClassicExplorer.dll
+            **/Release/*.pdb
+          if-no-files-found: error
